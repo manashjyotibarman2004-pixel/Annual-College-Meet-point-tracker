@@ -1,0 +1,17 @@
+{
+  "name": "LCVSc Annual College Meet 2026",
+  "short_name": "ACM 2026",
+  "start_url": "/Annual-College-Meet-point-tracker/",
+  "scope": "/Annual-College-Meet-point-tracker/",
+  "display": "standalone",
+  "background_color": "#0f2557",
+  "theme_color": "#0f2557",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3112/3112946.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
