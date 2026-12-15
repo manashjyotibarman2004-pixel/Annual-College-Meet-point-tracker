@@ -1,1 +1,1743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LCVSc Annual College Meet 2026 — Live Points Table</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              50: '#eef3fc',
+              100: '#d8e3f8',
+              700: '#1a3b82',
+              800: '#142f6b',
+              900: '#0f2557',
+              950: '#091738',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      70% { transform: scale(2); opacity: 0; }
+      100% { transform: scale(2); opacity: 0; }
+    }
+    .live-dot::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background-color: #22c55e;
+      animation: pulse-ring 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+    /* Custom scrollbar for event dropdown */
+    .dropdown-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .dropdown-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 6px;
+    }
+    .dropdown-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 6px;
+    }
+    .dropdown-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased selection:bg-navy-900 selection:text-white">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-navy-900 text-white shadow-md border-b border-navy-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-3">
+        <!-- College Identity -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
+            <!-- Custom Veterinary / Crest SVG -->
+            <svg class="w-7 h-7 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+              <path d="M4 22h16" />
+              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">LCVSc • AVFU • Joyhing</span>
+              <span id="connectionStatusBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                <span class="relative flex h-2 w-2 live-dot">
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+                </span>
+                <span id="connectionStatusText">CONNECTING...</span>
+              </span>
+            </div>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">
+              Annual College Meet 2026
+            </h1>
+          </div>
+        </div>
+
+        <!-- View Switcher Tabs -->
+        <nav class="flex items-center bg-navy-950/70 p-1 rounded-xl border border-white/10 self-start sm:self-auto w-full sm:w-auto">
+          <button
+            id="navScoreboardBtn"
+            onclick="navigateTo('scoreboard')"
+            class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-150 bg-white text-navy-900 shadow-sm"
+          >
+            <i data-lucide="trophy" class="w-4 h-4 text-amber-600"></i>
+            <span>Live Scoreboard</span>
+          </button>
+          <button
+            id="navEntryBtn"
+            onclick="navigateTo('entry')"
+            class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-150 text-slate-200 hover:text-white"
+          >
+            <i id="navLockIcon" data-lucide="lock" class="w-4 h-4 text-amber-400"></i>
+            <span>Add Winners / Entry Desk</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ===================================================================== -->
+    <!-- PAGE 1: LIVE SCOREBOARD (#scoreboard)                                 -->
+    <!-- ===================================================================== -->
+    <section id="viewScoreboard" class="space-y-6 sm:space-y-8">
+      <!-- Hero Banner -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-navy-700">Lakhimpur College of Veterinary Science • Assam Veterinary &amp; Fishery University</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Annual College Meet 2026 — Live Points Table</h2>
+          <p class="text-sm text-slate-500 mt-1 flex items-center gap-2 flex-wrap">
+            <span class="inline-flex items-center gap-1 font-medium text-slate-700">
+              <i data-lucide="calendar" class="w-4 h-4 text-amber-600"></i>
+              21st – 24th December 2026
+            </span>
+            <span class="text-slate-300">•</span>
+            <span>Students' Union, Joyhing, North Lakhimpur</span>
+          </p>
+        </div>
+
+        <!-- Point Scale Reference Strip -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 sm:p-4 shrink-0">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
+            <i data-lucide="info" class="w-3.5 h-3.5 text-navy-700"></i>
+            Official Point Scale
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div class="flex items-center justify-between gap-3 bg-white px-3 py-1.5 rounded-lg border border-slate-200/80">
+              <span class="font-bold text-navy-900">Group Event</span>
+              <div class="flex items-center gap-1.5 font-semibold">
+                <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800" title="Gold">🥇 9</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-800" title="Silver">🥈 7</span>
+                <span class="px-1.5 py-0.5 rounded bg-orange-100 text-orange-800" title="Bronze">🥉 5</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-3 bg-white px-3 py-1.5 rounded-lg border border-slate-200/80">
+              <span class="font-bold text-indigo-700">Solo Event</span>
+              <div class="flex items-center gap-1.5 font-semibold">
+                <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800" title="Gold">🥇 5</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-800" title="Silver">🥈 3</span>
+                <span class="px-1.5 py-0.5 rounded bg-orange-100 text-orange-800" title="Bronze">🥉 1</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Batch Standings Cards / Podium -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="bar-chart-3" class="w-5 h-5 text-navy-800"></i>
+            Batch-Wise Championship Standings
+          </h3>
+          <span id="totalEventsCounter" class="text-xs font-semibold text-slate-500 bg-white px-3 py-1 rounded-full border border-slate-200">
+            0 Results Recorded
+          </span>
+        </div>
+
+        <div id="batchStandingsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <!-- Dynamically populated batch cards -->
+        </div>
+      </div>
+
+      <!-- Live Results Feed -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-slate-200 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="list-checks" class="w-5 h-5 text-amber-600"></i>
+                Live Results Feed
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">Real-time log of all medal winners across sports, literary &amp; cultural events</p>
+            </div>
+            <button
+              onclick="resetPublicFilters()"
+              class="self-start sm:self-auto text-xs font-semibold text-navy-700 hover:text-navy-900 bg-navy-50 hover:bg-navy-100 px-3 py-1.5 rounded-lg transition"
+            >
+              Reset Filters
+            </button>
+          </div>
+
+          <!-- Filter Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <!-- Search Input -->
+            <div class="sm:col-span-2 relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input
+                type="text"
+                id="publicSearchInput"
+                oninput="renderPublicFeed()"
+                placeholder="Search participant, team, or event..."
+                class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-800 focus:bg-white transition"
+              />
+            </div>
+
+            <!-- Batch Filter -->
+            <div>
+              <select
+                id="publicBatchFilter"
+                onchange="renderPublicFeed()"
+                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-800 focus:bg-white font-medium text-slate-700"
+              >
+                <option value="All">All Batches</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+              </select>
+            </div>
+
+            <!-- Event Type Filter -->
+            <div>
+              <select
+                id="publicTypeFilter"
+                onchange="renderPublicFeed()"
+                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-800 focus:bg-white font-medium text-slate-700"
+              >
+                <option value="All">All Types (Group &amp; Solo)</option>
+                <option value="Group">Group Events (9/7/5)</option>
+                <option value="Solo">Solo Events (5/3/1)</option>
+              </select>
+            </div>
+
+            <!-- Medal Filter -->
+            <div>
+              <select
+                id="publicMedalFilter"
+                onchange="renderPublicFeed()"
+                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-800 focus:bg-white font-medium text-slate-700"
+              >
+                <option value="All">All Medals</option>
+                <option value="Gold">🥇 Gold</option>
+                <option value="Silver">🥈 Silver</option>
+                <option value="Bronze">🥉 Bronze</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Responsive Table Container -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50/90 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-3.5 px-4 sm:px-6">Winner / Team</th>
+                <th class="py-3.5 px-4">Batch</th>
+                <th class="py-3.5 px-4">Event</th>
+                <th class="py-3.5 px-4">Type</th>
+                <th class="py-3.5 px-4">Medal</th>
+                <th class="py-3.5 px-4 text-right">Points</th>
+                <th class="py-3.5 px-4 sm:px-6 text-right hidden md:table-cell">Updated</th>
+              </tr>
+            </thead>
+            <tbody id="publicResultsBody" class="divide-y divide-slate-100 text-sm">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Empty State -->
+        <div id="publicEmptyState" class="hidden py-14 px-4 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="trophy" class="w-6 h-6"></i>
+          </div>
+          <p class="text-base font-bold text-slate-700">No results found</p>
+          <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">No winners match your current filters yet, or results for ACM 2026 are awaiting entry by the organizing desk.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PAGE 2: SEPARATE ENTRY PAGE (#entry — PASSWORD PROTECTED)             -->
+    <!-- ===================================================================== -->
+    <section id="viewEntry" class="hidden space-y-6">
+
+      <!-- 2A. PASSWORD GATE CARD -->
+      <div id="passwordGateCard" class="max-w-md mx-auto my-6 sm:my-12 bg-white rounded-2xl border border-slate-200 shadow-lg p-6 sm:p-8">
+        <div class="w-14 h-14 rounded-2xl bg-navy-900 text-amber-400 flex items-center justify-center mx-auto mb-4 shadow-md">
+          <i data-lucide="shield-lock" class="w-7 h-7"></i>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-center text-slate-900">Organizer Entry Desk</h2>
+        <p class="text-xs sm:text-sm text-center text-slate-500 mt-1.5">
+          Restricted to authorized LCVSc Students' Union &amp; Event Scoring Officials. Enter the desk password to add or edit points.
+        </p>
+
+        <form id="passwordLoginForm" onsubmit="handlePasswordLogin(event)" class="mt-6 space-y-4">
+          <div>
+            <label for="deskPasswordInput" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+              Organizer Password
+            </label>
+            <div class="relative">
+              <input
+                type="password"
+                id="deskPasswordInput"
+                required
+                autocomplete="current-password"
+                placeholder="Enter organizer password..."
+                class="w-full pl-4 pr-11 py-3 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-900 focus:bg-white transition"
+              />
+              <button
+                type="button"
+                onclick="togglePasswordVisibility('deskPasswordInput', 'eyeIconLogin')"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1"
+                aria-label="Toggle password visibility"
+              >
+                <i id="eyeIconLogin" data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <p id="loginErrorMsg" class="hidden text-xs font-semibold text-rose-600 mt-2 flex items-center gap-1">
+              <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Incorrect password. Please check with the Scoring Committee.</span>
+            </p>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2"
+          >
+            <i data-lucide="unlock" class="w-4 h-4 text-amber-400"></i>
+            <span>Unlock Entry Desk</span>
+          </button>
+        </form>
+
+        <div class="mt-6 pt-4 border-t border-slate-100 text-center">
+          <button
+            onclick="navigateTo('scoreboard')"
+            class="text-xs font-semibold text-slate-500 hover:text-navy-900 inline-flex items-center gap-1 transition"
+          >
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+            Back to Public Live Scoreboard
+          </button>
+        </div>
+      </div>
+
+      <!-- 2B. UNLOCKED ORGANIZER WORKSPACE -->
+      <div id="unlockedEntryWorkspace" class="hidden space-y-6">
+        <!-- Admin Toolbar -->
+        <div class="bg-navy-900 text-white rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-sm">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0">
+              <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold">Entry Desk Unlocked</h2>
+              <p class="text-xs text-slate-300">Changes sync live to all public screens immediately.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              onclick="exportResultsCSV()"
+              class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/15 transition inline-flex items-center gap-1.5"
+            >
+              <i data-lucide="download" class="w-3.5 h-3.5 text-amber-300"></i>
+              <span>Export CSV</span>
+            </button>
+            <button
+              onclick="openChangePasswordModal()"
+              class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/15 transition inline-flex items-center gap-1.5"
+            >
+              <i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-300"></i>
+              <span>Change Password</span>
+            </button>
+            <button
+              onclick="lockDesk()"
+              class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5"
+            >
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+              <span>Lock Desk / Logout</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Two-Column Layout: Left = Entry Form, Right = Manage Recorded Entries -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- WINNER ENTRY FORM (5 columns on desktop) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+              <div>
+                <h3 id="formHeading" class="text-lg font-extrabold text-slate-900">Record New Winner</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Points are calculated automatically by event type &amp; medal</p>
+              </div>
+              <button
+                type="button"
+                id="cancelEditBtn"
+                onclick="resetEntryForm()"
+                class="hidden text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 px-2.5 py-1.5 rounded-lg"
+              >
+                Cancel Edit
+              </button>
+            </div>
+
+            <form id="winnerEntryForm" onsubmit="handleSaveWinner(event)" class="mt-5 space-y-5">
+              <input type="hidden" id="editingEntryId" value="" />
+
+              <!-- 1. Participant / Team Name -->
+              <div>
+                <label for="participantNameInput" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                  1. Participant / Team Name <span class="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="participantNameInput"
+                  required
+                  placeholder="e.g., Rahul Sharma or 3rd Year Cricket Team"
+                  class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-900 focus:bg-white transition"
+                />
+              </div>
+
+              <!-- 2. Batch Selector -->
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                  2. Select Batch <span class="text-rose-500">*</span>
+                </label>
+                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="batchRadio" value="1st Year" class="peer sr-only" checked />
+                    <div class="px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-center text-xs sm:text-sm font-bold text-slate-700 peer-checked:bg-navy-900 peer-checked:text-white peer-checked:border-navy-900 transition">
+                      1st Year
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="batchRadio" value="2nd Year" class="peer sr-only" />
+                    <div class="px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-center text-xs sm:text-sm font-bold text-slate-700 peer-checked:bg-navy-900 peer-checked:text-white peer-checked:border-navy-900 transition">
+                      2nd Year
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="batchRadio" value="3rd Year" class="peer sr-only" />
+                    <div class="px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-center text-xs sm:text-sm font-bold text-slate-700 peer-checked:bg-navy-900 peer-checked:text-white peer-checked:border-navy-900 transition">
+                      3rd Year
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="batchRadio" value="4th Year" class="peer sr-only" />
+                    <div class="px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-center text-xs sm:text-sm font-bold text-slate-700 peer-checked:bg-navy-900 peer-checked:text-white peer-checked:border-navy-900 transition">
+                      4th Year
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- 3. Event (Custom Interactive Searchable Dropdown) -->
+              <div class="relative" id="eventDropdownContainer">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                  3. Event (Searchable List) <span class="text-rose-500">*</span>
+                </label>
+                <input type="hidden" id="selectedEventInput" required />
+
+                <!-- Dropdown Trigger Button -->
+                <button
+                  type="button"
+                  id="eventDropdownTrigger"
+                  onclick="toggleEventDropdown()"
+                  class="w-full px-4 py-2.5 text-left text-sm bg-slate-50 hover:bg-slate-100/80 border border-slate-300 rounded-xl flex items-center justify-between gap-2 focus:outline-none focus:ring-2 focus:ring-navy-900 transition"
+                >
+                  <span id="eventDropdownLabel" class="text-slate-400 truncate">Select or search ACM 2026 event...</span>
+                  <i data-lucide="chevrons-up-down" class="w-4 h-4 text-slate-500 shrink-0"></i>
+                </button>
+
+                <!-- Dropdown Menu Panel -->
+                <div
+                  id="eventDropdownMenu"
+                  class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-30 overflow-hidden"
+                >
+                  <!-- Integrated Search Box -->
+                  <div class="p-2.5 border-b border-slate-100 bg-slate-50">
+                    <div class="relative">
+                      <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                      <input
+                        type="text"
+                        id="eventSearchBox"
+                        oninput="filterEventOptions()"
+                        placeholder="Type event name (e.g. 100m, Borgeet, Cricket)..."
+                        class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-900"
+                      />
+                    </div>
+                  </div>
+
+                  <!-- Scrollable Filtered Options List -->
+                  <ul id="eventOptionsList" class="max-h-60 overflow-y-auto dropdown-scroll divide-y divide-slate-50 text-sm">
+                    <!-- Populated via JS -->
+                  </ul>
+                </div>
+              </div>
+
+              <!-- 4. Type of Event (Group vs Solo) -->
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                    4. Type of Event <span class="text-rose-500">*</span>
+                  </label>
+                  <span id="autoTypeBadge" class="hidden text-[11px] font-semibold text-navy-700 bg-navy-50 px-2 py-0.5 rounded">
+                    Auto-detected
+                  </span>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <label class="cursor-pointer">
+                    <input
+                      type="radio"
+                      name="eventTypeRadio"
+                      value="Group"
+                      onchange="updateMedalPointsPreview()"
+                      class="peer sr-only"
+                    />
+                    <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 peer-checked:bg-navy-900 peer-checked:text-white peer-checked:border-navy-900 transition flex items-center justify-between">
+                      <div>
+                        <div class="text-sm font-bold">Group Event</div>
+                        <div class="text-[11px] opacity-80">9 / 7 / 5 pts</div>
+                      </div>
+                      <i data-lucide="users" class="w-5 h-5 opacity-80"></i>
+                    </div>
+                  </label>
+
+                  <label class="cursor-pointer">
+                    <input
+                      type="radio"
+                      name="eventTypeRadio"
+                      value="Solo"
+                      checked
+                      onchange="updateMedalPointsPreview()"
+                      class="peer sr-only"
+                    />
+                    <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 peer-checked:bg-indigo-700 peer-checked:text-white peer-checked:border-indigo-700 transition flex items-center justify-between">
+                      <div>
+                        <div class="text-sm font-bold">Solo Event</div>
+                        <div class="text-[11px] opacity-80">5 / 3 / 1 pts</div>
+                      </div>
+                      <i data-lucide="user" class="w-5 h-5 opacity-80"></i>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- 5. Position / Medal -->
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                  5. Position / Medal <span class="text-rose-500">*</span>
+                </label>
+                <div class="grid grid-cols-3 gap-2.5">
+                  <!-- Gold -->
+                  <label class="cursor-pointer">
+                    <input type="radio" name="medalRadio" value="Gold" checked class="peer sr-only" />
+                    <div class="p-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-center peer-checked:border-amber-500 peer-checked:bg-amber-50 transition">
+                      <div class="text-lg">🥇</div>
+                      <div class="text-xs font-extrabold text-slate-900 mt-0.5">Gold</div>
+                      <div id="goldPtsLabel" class="text-xs font-bold text-amber-700 mt-0.5">+5 pts</div>
+                    </div>
+                  </label>
+
+                  <!-- Silver -->
+                  <label class="cursor-pointer">
+                    <input type="radio" name="medalRadio" value="Silver" class="peer sr-only" />
+                    <div class="p-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-center peer-checked:border-slate-500 peer-checked:bg-slate-100 transition">
+                      <div class="text-lg">🥈</div>
+                      <div class="text-xs font-extrabold text-slate-900 mt-0.5">Silver</div>
+                      <div id="silverPtsLabel" class="text-xs font-bold text-slate-700 mt-0.5">+3 pts</div>
+                    </div>
+                  </label>
+
+                  <!-- Bronze -->
+                  <label class="cursor-pointer">
+                    <input type="radio" name="medalRadio" value="Bronze" class="peer sr-only" />
+                    <div class="p-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-center peer-checked:border-orange-500 peer-checked:bg-orange-50 transition">
+                      <div class="text-lg">🥉</div>
+                      <div class="text-xs font-extrabold text-slate-900 mt-0.5">Bronze</div>
+                      <div id="bronzePtsLabel" class="text-xs font-bold text-orange-700 mt-0.5">+1 pt</div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Submit Button -->
+              <button
+                type="submit"
+                id="submitWinnerBtn"
+                class="w-full py-3.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2"
+              >
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span id="submitWinnerBtnText">Add Winner &amp; Update Live Scoreboard</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- MANAGE RECORDED ENTRIES PANEL (7 columns on desktop) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-5 sm:p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h3 class="text-lg font-extrabold text-slate-900">Manage Recorded Entries</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Edit or delete entries if a correction is needed</p>
+              </div>
+              <div class="relative w-full sm:w-64">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input
+                  type="text"
+                  id="adminSearchInput"
+                  oninput="renderAdminTable()"
+                  placeholder="Filter entries..."
+                  class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-800 focus:bg-white"
+                />
+              </div>
+            </div>
+
+            <div class="overflow-x-auto max-h-[640px] overflow-y-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500 z-10">
+                  <tr>
+                    <th class="py-3 px-4">Winner &amp; Event</th>
+                    <th class="py-3 px-3">Batch</th>
+                    <th class="py-3 px-3">Medal / Pts</th>
+                    <th class="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminResultsBody" class="divide-y divide-slate-100 text-sm">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+
+            <div id="adminEmptyState" class="hidden py-12 px-4 text-center">
+              <p class="text-sm font-bold text-slate-600">No entries recorded yet</p>
+              <p class="text-xs text-slate-400 mt-1">Use the form on the left to add the first winner.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-5 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p class="font-semibold text-slate-700">Lakhimpur College of Veterinary Science (AVFU) • Students' Union 2026–27</p>
+      <p>Annual College Meet 2026 (21st – 24th December 2026) • Joyhing, North Lakhimpur</p>
+    </div>
+  </footer>
+
+  <!-- TOAST NOTIFICATION -->
+  <div
+    id="toastBanner"
+    class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none max-w-sm w-full px-4"
+  >
+    <div id="toastInner" class="bg-navy-900 text-white px-4 py-3.5 rounded-xl shadow-xl border border-white/10 flex items-center gap-3">
+      <i id="toastIcon" data-lucide="check-circle" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+      <p id="toastMessage" class="text-xs sm:text-sm font-semibold"></p>
+    </div>
+  </div>
+
+  <!-- CUSTOM DELETE CONFIRMATION MODAL -->
+  <div id="deleteConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
+        <i data-lucide="trash-2" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-lg font-extrabold text-slate-900">Delete Result Entry?</h3>
+      <p id="deleteConfirmText" class="text-xs sm:text-sm text-slate-600 mt-1.5">
+        Are you sure you want to remove this entry? Batch points will update immediately across all screens.
+      </p>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button
+          type="button"
+          onclick="closeDeleteModal()"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          id="confirmDeleteBtn"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 transition"
+        >
+          Yes, Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHANGE PASSWORD MODAL -->
+  <div id="changePasswordModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-slate-900">Update Desk Password</h3>
+        <button onclick="closeChangePasswordModal()" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="handleUpdatePassword(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">New Organizer Password</label>
+          <input
+            type="text"
+            id="newPasswordInput"
+            required
+            minlength="4"
+            placeholder="Enter new password (min 4 chars)"
+            class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-900"
+          />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onclick="closeChangePasswordModal()"
+            class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-navy-900 hover:bg-navy-800"
+          >
+            Save Password
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SUPABASE & APPLICATION SCRIPT -->
+  <script>
+    // =========================================================================
+    // 0. SUPABASE CREDENTIALS (PASTE YOUR TWO KEYS HERE)
+    // =========================================================================
+    const SUPABASE_URL = "https://atqrswxoyqmefrdfxkxz.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF0cXJzd3hveXFtZWZyZGZ4a3h6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNTY4MjAsImV4cCI6MjExMjkzMjgyMH0.w6sb_A7gNQTauJ2pE2KNXZThfrlb8ZLiEcP2Wle0O4A";
+
+    // =========================================================================
+    // 1. OFFICIAL ACM 2026 EVENTS CATALOG (74 Events with Default Type)
+    // =========================================================================
+    const ACM_EVENTS = [
+      { name: "March Past", type: "Group" },
+      { name: "100m [Men]", type: "Solo" },
+      { name: "100m [Women]", type: "Solo" },
+      { name: "200m [Men]", type: "Solo" },
+      { name: "200m [Women]", type: "Solo" },
+      { name: "400m [Men]", type: "Solo" },
+      { name: "400m [Women]", type: "Solo" },
+      { name: "1500m [Men]", type: "Solo" },
+      { name: "Marathon", type: "Solo" },
+      { name: "4x100m Relay Race [Men]", type: "Group" },
+      { name: "4x100m Relay Race [Women]", type: "Group" },
+      { name: "4x100m Mixed Relay Race", type: "Group" },
+      { name: "Long Jump [Men]", type: "Solo" },
+      { name: "Long Jump [Women]", type: "Solo" },
+      { name: "High Jump [Men]", type: "Solo" },
+      { name: "High Jump [Women]", type: "Solo" },
+      { name: "Triple Jump [Men]", type: "Solo" },
+      { name: "Discus Throw [Men]", type: "Solo" },
+      { name: "Discus Throw [Women]", type: "Solo" },
+      { name: "Shot-Put [Men]", type: "Solo" },
+      { name: "Shot-Put [Women]", type: "Solo" },
+      { name: "Javelin Throw [Men]", type: "Solo" },
+      { name: "Javelin Throw [Women]", type: "Solo" },
+      { name: "Skipping", type: "Solo" },
+      { name: "Cricket", type: "Group" },
+      { name: "Football", type: "Group" },
+      { name: "Volleyball [Men]", type: "Group" },
+      { name: "Volleyball [Women]", type: "Group" },
+      { name: "Tug of War [Men]", type: "Group" },
+      { name: "Tug of War [Women]", type: "Group" },
+      { name: "Badminton [Men]", type: "Solo" },
+      { name: "Badminton [Women]", type: "Solo" },
+      { name: "Badminton [Doubles]", type: "Group" },
+      { name: "Table Tennis [Men]", type: "Solo" },
+      { name: "Table Tennis [Women]", type: "Solo" },
+      { name: "Carrom [Men]", type: "Solo" },
+      { name: "Carrom [Women]", type: "Solo" },
+      { name: "Chess [Men]", type: "Solo" },
+      { name: "Chess [Women]", type: "Solo" },
+      { name: "Power Lifting", type: "Solo" },
+      { name: "Arm Wrestling [Men]", type: "Solo" },
+      { name: "Arm Wrestling [Women]", type: "Solo" },
+      { name: "Body Show", type: "Solo" },
+      { name: "Solo Dance", type: "Solo" },
+      { name: "Folk Group Dance", type: "Group" },
+      { name: "Modern Group Dance", type: "Group" },
+      { name: "Solo Borgeet", type: "Solo" },
+      { name: "Solo Classical Song", type: "Solo" },
+      { name: "Solo Semi-Classical Song", type: "Solo" },
+      { name: "Solo Folk Song", type: "Solo" },
+      { name: "Solo Bhupendra Sangeet", type: "Solo" },
+      { name: "Solo Jyoti Sangeet", type: "Solo" },
+      { name: "Solo Rabha Sangeet", type: "Solo" },
+      { name: "Solo Modern Song", type: "Solo" },
+      { name: "Solo Instrumental", type: "Solo" },
+      { name: "Group Modern + Folk Song", type: "Group" },
+      { name: "Group Patriotic Song", type: "Group" },
+      { name: "Debate Competition", type: "Solo" },
+      { name: "Extempore Speech", type: "Solo" },
+      { name: "Group Discussion", type: "Solo" },
+      { name: "Poem Recitation", type: "Solo" },
+      { name: "Quiz Competition", type: "Group" },
+      { name: "Mono Acting", type: "Solo" },
+      { name: "One Act Play", type: "Group" },
+      { name: "Skit & Mime", type: "Group" },
+      { name: "Traditional Dress Competition", type: "Solo" },
+      { name: "Go As You Like", type: "Solo" },
+      { name: "Spot Art", type: "Solo" },
+      { name: "T-Shirt Painting", type: "Solo" },
+      { name: "Rangoli", type: "Solo" },
+      { name: "Mehendi", type: "Solo" },
+      { name: "Clay Modelling", type: "Solo" },
+      { name: "Face Painting", type: "Solo" },
+      { name: "Flower Arrangement", type: "Solo" },
+      { name: "Art Exhibition", type: "Solo" }
+    ];
+
+    const BATCHES = ["1st Year", "2nd Year", "3rd Year", "4th Year"];
+
+    // Strictly enforced point calculation
+    function calculatePoints(eventType, medal) {
+      if (eventType === "Group") {
+        if (medal === "Gold") return 9;
+        if (medal === "Silver") return 7;
+        if (medal === "Bronze") return 5;
+      } else {
+        if (medal === "Gold") return 5;
+        if (medal === "Silver") return 3;
+        if (medal === "Bronze") return 1;
+      }
+      return 0;
+    }
+
+    // =========================================================================
+    // 2. APPLICATION STATE & SUPABASE INITIALIZATION
+    // =========================================================================
+    let supabaseClient = null;
+    let isSupabaseReady = false;
+
+    let entries = [];
+    let activeOrganizerPassword = localStorage.getItem("lcvsc_acm_pass") || "LCVSc2026";
+    let isDeskUnlocked = sessionStorage.getItem("lcvsc_desk_unlocked") === "true";
+    let pendingDeleteId = null;
+
+    async function initApp() {
+      lucide.createIcons();
+      renderEventOptions(ACM_EVENTS, "");
+      updateMedalPointsPreview();
+      handleInitialRoute();
+
+      const hasKeys =
+        SUPABASE_URL &&
+        SUPABASE_URL.startsWith("https://") &&
+        SUPABASE_ANON_KEY &&
+        SUPABASE_ANON_KEY.length > 20;
+
+      if (!hasKeys) {
+        setConnectionBadge("CHECK KEYS", false);
+        renderAll();
+        return;
+      }
+
+      try {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim());
+        await fetchEntriesFromSupabase();
+        setupSupabaseRealtime();
+      } catch (err) {
+        console.error("Supabase init error:", err);
+        setConnectionBadge("OFFLINE MODE", false);
+        renderAll();
+      }
+    }
+
+    function setConnectionBadge(label, isLive) {
+      const badge = document.getElementById("connectionStatusBadge");
+      const text = document.getElementById("connectionStatusText");
+      text.textContent = label;
+      if (isLive) {
+        badge.className = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30";
+      } else {
+        badge.className = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30";
+      }
+    }
+
+    async function fetchEntriesFromSupabase() {
+      if (!supabaseClient) return;
+      const { data, error } = await supabaseClient
+        .from("acm_scores")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.error("Supabase fetch error:", error);
+        setConnectionBadge("TABLE / POLICY ERROR", false);
+        showToast("Database error: " + error.message, true);
+        renderAll();
+        return;
+      }
+
+      isSupabaseReady = true;
+      setConnectionBadge("LIVE SYNC", true);
+
+      entries = (data || []).map((row) => {
+        const type = row.event_type === "Group" ? "Group" : "Solo";
+        return {
+          id: String(row.id),
+          name: row.winner_name || "Unknown",
+          batch: row.batch || "1st Year",
+          event: row.event_name || "Event",
+          type,
+          medal: row.medal || "Bronze",
+          points: calculatePoints(type, row.medal),
+          createdAtMs: row.created_at ? new Date(row.created_at).getTime() : 0
+        };
+      });
+
+      renderAll();
+    }
+
+    function setupSupabaseRealtime() {
+      if (!supabaseClient) return;
+      supabaseClient
+        .channel("public:acm_scores")
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "acm_scores" },
+          () => {
+            fetchEntriesFromSupabase();
+          }
+        )
+        .subscribe();
+    }
+
+    // =========================================================================
+    // 3. NAVIGATION & ROUTING (#scoreboard and #entry)
+    // =========================================================================
+    window.navigateTo = function (view) {
+      window.location.hash = view;
+      applyRoute(view);
+    };
+
+    function handleInitialRoute() {
+      const hash = window.location.hash.replace("#", "").trim();
+      const target = hash === "entry" ? "entry" : "scoreboard";
+      applyRoute(target);
+    }
+
+    window.addEventListener("hashchange", handleInitialRoute);
+
+    function applyRoute(view) {
+      const scoreboardSec = document.getElementById("viewScoreboard");
+      const entrySec = document.getElementById("viewEntry");
+      const navScoreBtn = document.getElementById("navScoreboardBtn");
+      const navEntryBtn = document.getElementById("navEntryBtn");
+
+      if (view === "entry") {
+        scoreboardSec.classList.add("hidden");
+        entrySec.classList.remove("hidden");
+
+        navEntryBtn.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-150 bg-white text-navy-900 shadow-sm";
+        navScoreBtn.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-150 text-slate-200 hover:text-white";
+
+        updateEntryLockUI();
+      } else {
+        entrySec.classList.add("hidden");
+        scoreboardSec.classList.remove("hidden");
+
+        navScoreBtn.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-150 bg-white text-navy-900 shadow-sm";
+        navEntryBtn.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-150 text-slate-200 hover:text-white";
+      }
+      lucide.createIcons();
+    }
+
+    function updateEntryLockUI() {
+      const gateCard = document.getElementById("passwordGateCard");
+      const workspace = document.getElementById("unlockedEntryWorkspace");
+      const lockIcon = document.getElementById("navLockIcon");
+
+      if (isDeskUnlocked) {
+        gateCard.classList.add("hidden");
+        workspace.classList.remove("hidden");
+        lockIcon.setAttribute("data-lucide", "unlock");
+        lockIcon.classList.remove("text-amber-400");
+        lockIcon.classList.add("text-emerald-400");
+        renderAdminTable();
+      } else {
+        workspace.classList.add("hidden");
+        gateCard.classList.remove("hidden");
+        lockIcon.setAttribute("data-lucide", "lock");
+        lockIcon.classList.remove("text-emerald-400");
+        lockIcon.classList.add("text-amber-400");
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 4. PASSWORD AUTHENTICATION & ADMIN SETTINGS
+    // =========================================================================
+    window.handlePasswordLogin = function (e) {
+      e.preventDefault();
+      const input = document.getElementById("deskPasswordInput");
+      const errorMsg = document.getElementById("loginErrorMsg");
+
+      if (input.value === activeOrganizerPassword) {
+        isDeskUnlocked = true;
+        sessionStorage.setItem("lcvsc_desk_unlocked", "true");
+        input.value = "";
+        errorMsg.classList.add("hidden");
+        updateEntryLockUI();
+        showToast("Organizer Entry Desk unlocked.");
+      } else {
+        errorMsg.classList.remove("hidden");
+        input.focus();
+      }
+    };
+
+    window.lockDesk = function () {
+      isDeskUnlocked = false;
+      sessionStorage.removeItem("lcvsc_desk_unlocked");
+      resetEntryForm();
+      updateEntryLockUI();
+      showToast("Entry Desk locked.");
+    };
+
+    window.togglePasswordVisibility = function (inputId, iconId) {
+      const input = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      if (input.type === "password") {
+        input.type = "text";
+        icon.setAttribute("data-lucide", "eye-off");
+      } else {
+        input.type = "password";
+        icon.setAttribute("data-lucide", "eye");
+      }
+      lucide.createIcons();
+    };
+
+    window.openChangePasswordModal = function () {
+      document.getElementById("newPasswordInput").value = "";
+      document.getElementById("changePasswordModal").classList.remove("hidden");
+    };
+
+    window.closeChangePasswordModal = function () {
+      document.getElementById("changePasswordModal").classList.add("hidden");
+    };
+
+    window.handleUpdatePassword = function (e) {
+      e.preventDefault();
+      const newPass = document.getElementById("newPasswordInput").value.trim();
+      if (newPass.length < 4) return;
+
+      activeOrganizerPassword = newPass;
+      localStorage.setItem("lcvsc_acm_pass", newPass);
+      closeChangePasswordModal();
+      showToast("Organizer password updated on this device.");
+    };
+
+    // =========================================================================
+    // 5. SEARCHABLE EVENT DROPDOWN COMPONENT
+    // =========================================================================
+    window.toggleEventDropdown = function () {
+      const menu = document.getElementById("eventDropdownMenu");
+      const isHidden = menu.classList.contains("hidden");
+      if (isHidden) {
+        menu.classList.remove("hidden");
+        const searchBox = document.getElementById("eventSearchBox");
+        searchBox.value = "";
+        renderEventOptions(ACM_EVENTS, "");
+        setTimeout(() => searchBox.focus(), 30);
+      } else {
+        menu.classList.add("hidden");
+      }
+    };
+
+    document.addEventListener("click", (e) => {
+      const container = document.getElementById("eventDropdownContainer");
+      const menu = document.getElementById("eventDropdownMenu");
+      if (container && menu && !container.contains(e.target)) {
+        menu.classList.add("hidden");
+      }
+    });
+
+    window.filterEventOptions = function () {
+      const query = document.getElementById("eventSearchBox").value.trim();
+      const filtered = ACM_EVENTS.filter((ev) =>
+        ev.name.toLowerCase().includes(query.toLowerCase())
+      );
+      renderEventOptions(filtered, query);
+    };
+
+    function renderEventOptions(list, query) {
+      const ul = document.getElementById("eventOptionsList");
+      ul.innerHTML = "";
+
+      list.forEach((ev) => {
+        const li = document.createElement("li");
+        const badgeClass =
+          ev.type === "Group"
+            ? "bg-navy-100 text-navy-900"
+            : "bg-indigo-100 text-indigo-800";
+
+        li.innerHTML = `
+          <button
+            type="button"
+            class="w-full px-3.5 py-2.5 text-left hover:bg-slate-50 flex items-center justify-between gap-2 transition"
+          >
+            <span class="font-medium text-slate-800 text-xs sm:text-sm">${escapeHTML(ev.name)}</span>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md shrink-0 ${badgeClass}">
+              ${ev.type}
+            </span>
+          </button>
+        `;
+        li.querySelector("button").addEventListener("click", () => {
+          selectEventOption(ev.name, ev.type, true);
+        });
+        ul.appendChild(li);
+      });
+
+      const exactMatch = ACM_EVENTS.some(
+        (ev) => ev.name.toLowerCase() === query.toLowerCase()
+      );
+      if (query.length > 0 && !exactMatch) {
+        const customLi = document.createElement("li");
+        customLi.className = "bg-amber-50/60";
+        customLi.innerHTML = `
+          <button
+            type="button"
+            class="w-full px-3.5 py-2.5 text-left hover:bg-amber-100/70 flex items-center gap-2 text-amber-900 font-semibold text-xs sm:text-sm transition"
+          >
+            <span class="w-5 h-5 rounded-md bg-amber-200 text-amber-900 flex items-center justify-center font-bold shrink-0">+</span>
+            <span>Use custom event: "<strong>${escapeHTML(query)}</strong>"</span>
+          </button>
+        `;
+        customLi.querySelector("button").addEventListener("click", () => {
+          selectEventOption(query, null, false);
+        });
+        ul.appendChild(customLi);
+      }
+
+      if (ul.children.length === 0) {
+        ul.innerHTML = `<li class="px-4 py-6 text-center text-xs text-slate-400">No events found. Type to add a custom event.</li>`;
+      }
+    }
+
+    function selectEventOption(eventName, defaultType, isOfficial) {
+      document.getElementById("selectedEventInput").value = eventName;
+      const label = document.getElementById("eventDropdownLabel");
+      label.textContent = eventName;
+      label.classList.remove("text-slate-400");
+      label.classList.add("text-slate-900", "font-semibold");
+
+      document.getElementById("eventDropdownMenu").classList.add("hidden");
+
+      const autoBadge = document.getElementById("autoTypeBadge");
+      if (defaultType) {
+        const radio = document.querySelector(`input[name="eventTypeRadio"][value="${defaultType}"]`);
+        if (radio) radio.checked = true;
+        autoBadge.classList.remove("hidden");
+        updateMedalPointsPreview();
+      } else {
+        autoBadge.classList.add("hidden");
+      }
+    }
+
+    window.updateMedalPointsPreview = function () {
+      const selectedType = document.querySelector('input[name="eventTypeRadio"]:checked')?.value || "Solo";
+      const goldLabel = document.getElementById("goldPtsLabel");
+      const silverLabel = document.getElementById("silverPtsLabel");
+      const bronzeLabel = document.getElementById("bronzePtsLabel");
+
+      if (selectedType === "Group") {
+        goldLabel.textContent = "+9 pts";
+        silverLabel.textContent = "+7 pts";
+        bronzeLabel.textContent = "+5 pts";
+      } else {
+        goldLabel.textContent = "+5 pts";
+        silverLabel.textContent = "+3 pts";
+        bronzeLabel.textContent = "+1 pt";
+      }
+    };
+
+    // =========================================================================
+    // 6. CRUD OPERATIONS (ADD, EDIT, DELETE WINNERS IN SUPABASE)
+    // =========================================================================
+    window.handleSaveWinner = async function (e) {
+      e.preventDefault();
+
+      const name = document.getElementById("participantNameInput").value.trim();
+      const batch = document.querySelector('input[name="batchRadio"]:checked')?.value;
+      const eventName = document.getElementById("selectedEventInput").value.trim();
+      const eventType = document.querySelector('input[name="eventTypeRadio"]:checked')?.value;
+      const medal = document.querySelector('input[name="medalRadio"]:checked')?.value;
+      const editingId = document.getElementById("editingEntryId").value;
+
+      if (!name) {
+        showToast("Please enter the Participant or Team Name.", true);
+        document.getElementById("participantNameInput").focus();
+        return;
+      }
+      if (!eventName) {
+        showToast("Please select or search for an Event.", true);
+        toggleEventDropdown();
+        return;
+      }
+
+      const points = calculatePoints(eventType, medal);
+      const submitBtn = document.getElementById("submitWinnerBtn");
+      submitBtn.disabled = true;
+      submitBtn.classList.add("opacity-70");
+
+      try {
+        if (editingId) {
+          if (isSupabaseReady && supabaseClient) {
+            const { error } = await supabaseClient
+              .from("acm_scores")
+              .update({
+                winner_name: name,
+                batch,
+                event_name: eventName,
+                event_type: eventType,
+                medal,
+                points
+              })
+              .eq("id", Number(editingId));
+
+            if (error) throw error;
+            await fetchEntriesFromSupabase();
+          } else {
+            const idx = entries.findIndex((item) => item.id === editingId);
+            if (idx !== -1) {
+              entries[idx] = { ...entries[idx], name, batch, event: eventName, type: eventType, medal, points };
+            }
+            renderAll();
+          }
+          showToast(`Updated: ${name} (${batch}) • +${points} pts`);
+        } else {
+          if (isSupabaseReady && supabaseClient) {
+            const { error } = await supabaseClient
+              .from("acm_scores")
+              .insert([{
+                winner_name: name,
+                batch,
+                event_name: eventName,
+                event_type: eventType,
+                medal,
+                points
+              }]);
+
+            if (error) throw error;
+            await fetchEntriesFromSupabase();
+          } else {
+            entries.unshift({
+              id: "local_" + Date.now(),
+              name,
+              batch,
+              event: eventName,
+              type: eventType,
+              medal,
+              points,
+              createdAtMs: Date.now()
+            });
+            renderAll();
+          }
+          showToast(`Added ${medal} for ${batch} (+${points} pts)!`);
+        }
+
+        resetEntryForm();
+      } catch (err) {
+        console.error("Save winner error:", err);
+        showToast("Failed to save result: " + (err.message || "Check connection"), true);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove("opacity-70");
+      }
+    };
+
+    window.startEditEntry = function (id) {
+      const entry = entries.find((item) => item.id === String(id));
+      if (!entry) return;
+
+      document.getElementById("editingEntryId").value = entry.id;
+      document.getElementById("participantNameInput").value = entry.name;
+
+      const batchRadio = document.querySelector(`input[name="batchRadio"][value="${entry.batch}"]`);
+      if (batchRadio) batchRadio.checked = true;
+
+      selectEventOption(entry.event, null, false);
+
+      const typeRadio = document.querySelector(`input[name="eventTypeRadio"][value="${entry.type}"]`);
+      if (typeRadio) typeRadio.checked = true;
+      updateMedalPointsPreview();
+
+      const medalRadio = document.querySelector(`input[name="medalRadio"][value="${entry.medal}"]`);
+      if (medalRadio) medalRadio.checked = true;
+
+      document.getElementById("formHeading").textContent = "Edit Winner Entry";
+      document.getElementById("submitWinnerBtnText").textContent = "Save Changes";
+      document.getElementById("cancelEditBtn").classList.remove("hidden");
+
+      document.getElementById("winnerEntryForm").scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+
+    window.resetEntryForm = function () {
+      document.getElementById("editingEntryId").value = "";
+      document.getElementById("participantNameInput").value = "";
+      document.getElementById("selectedEventInput").value = "";
+
+      const label = document.getElementById("eventDropdownLabel");
+      label.textContent = "Select or search ACM 2026 event...";
+      label.classList.add("text-slate-400");
+      label.classList.remove("text-slate-900", "font-semibold");
+
+      document.getElementById("autoTypeBadge").classList.add("hidden");
+      document.getElementById("formHeading").textContent = "Record New Winner";
+      document.getElementById("submitWinnerBtnText").textContent = "Add Winner & Update Live Scoreboard";
+      document.getElementById("cancelEditBtn").classList.add("hidden");
+    };
+
+    window.promptDeleteEntry = function (id) {
+      const entry = entries.find((item) => item.id === String(id));
+      if (!entry) return;
+      pendingDeleteId = String(id);
+      document.getElementById("deleteConfirmText").textContent =
+        `Remove "${entry.name}" (${entry.batch} — ${entry.event}, ${entry.medal} +${entry.points} pts)?`;
+      document.getElementById("deleteConfirmModal").classList.remove("hidden");
+    };
+
+    window.closeDeleteModal = function () {
+      pendingDeleteId = null;
+      document.getElementById("deleteConfirmModal").classList.add("hidden");
+    };
+
+    document.getElementById("confirmDeleteBtn").addEventListener("click", async () => {
+      if (!pendingDeleteId) return;
+      const idToDelete = pendingDeleteId;
+      closeDeleteModal();
+
+      try {
+        if (isSupabaseReady && supabaseClient) {
+          const { error } = await supabaseClient
+            .from("acm_scores")
+            .delete()
+            .eq("id", Number(idToDelete));
+
+          if (error) throw error;
+          await fetchEntriesFromSupabase();
+        } else {
+          entries = entries.filter((item) => item.id !== idToDelete);
+          renderAll();
+        }
+        if (document.getElementById("editingEntryId").value === idToDelete) {
+          resetEntryForm();
+        }
+        showToast("Result entry deleted.");
+      } catch (err) {
+        console.error("Delete error:", err);
+        showToast("Could not delete entry: " + (err.message || "Try again"), true);
+      }
+    });
+
+    // =========================================================================
+    // 7. STANDINGS CALCULATION & RENDERING
+    // =========================================================================
+    function computeBatchStandings() {
+      const stats = {};
+      BATCHES.forEach((b) => {
+        stats[b] = {
+          batch: b,
+          totalPoints: 0,
+          groupPoints: 0,
+          soloPoints: 0,
+          gold: 0,
+          silver: 0,
+          bronze: 0
+        };
+      });
+
+      entries.forEach((entry) => {
+        if (!stats[entry.batch]) return;
+        const pts = calculatePoints(entry.type, entry.medal);
+        stats[entry.batch].totalPoints += pts;
+        if (entry.type === "Group") {
+          stats[entry.batch].groupPoints += pts;
+        } else {
+          stats[entry.batch].soloPoints += pts;
+        }
+
+        if (entry.medal === "Gold") stats[entry.batch].gold += 1;
+        else if (entry.medal === "Silver") stats[entry.batch].silver += 1;
+        else if (entry.medal === "Bronze") stats[entry.batch].bronze += 1;
+      });
+
+      return Object.values(stats).sort((a, b) => {
+        if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
+        if (b.gold !== a.gold) return b.gold - a.gold;
+        if (b.silver !== a.silver) return b.silver - a.silver;
+        return BATCHES.indexOf(a.batch) - BATCHES.indexOf(b.batch);
+      });
+    }
+
+    function renderAll() {
+      renderBatchStandings();
+      renderPublicFeed();
+      if (isDeskUnlocked) {
+        renderAdminTable();
+      }
+      lucide.createIcons();
+    }
+
+    function renderBatchStandings() {
+      const ranked = computeBatchStandings();
+      const maxPoints = Math.max(...ranked.map((r) => r.totalPoints), 1);
+      const grid = document.getElementById("batchStandingsGrid");
+      document.getElementById("totalEventsCounter").textContent = `${entries.length} Result${entries.length === 1 ? "" : "s"} Recorded`;
+
+      grid.innerHTML = ranked
+        .map((item, idx) => {
+          const rank = idx + 1;
+          const isLeader = rank === 1 && item.totalPoints > 0;
+          const pct = item.totalPoints > 0 ? Math.max(6, Math.round((item.totalPoints / maxPoints) * 100)) : 0;
+
+          const cardBorder = isLeader
+            ? "border-amber-400 ring-2 ring-amber-400/30 bg-gradient-to-b from-amber-50/60 via-white to-white"
+            : "border-slate-200 bg-white";
+
+          const rankBadge = isLeader
+            ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-500 text-white shadow-xs">👑 #1 LEADER</span>`
+            : `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">#${rank}</span>`;
+
+          return `
+            <div class="rounded-2xl border ${cardBorder} shadow-sm p-5 flex flex-col justify-between transition-all duration-200">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  ${rankBadge}
+                  <span class="text-xs font-semibold text-slate-400">Batch</span>
+                </div>
+
+                <div class="mt-3 flex items-baseline justify-between">
+                  <h4 class="text-xl font-extrabold text-slate-900">${escapeHTML(item.batch)}</h4>
+                  <div class="text-right">
+                    <span class="text-3xl font-extrabold text-navy-900">${item.totalPoints}</span>
+                    <span class="text-xs font-bold text-slate-500 ml-0.5">pts</span>
+                  </div>
+                </div>
+
+                <!-- Progress bar -->
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-3">
+                  <div
+                    class="h-full rounded-full transition-all duration-500 ${isLeader ? "bg-amber-500" : "bg-navy-800"}"
+                    style="width: ${pct}%"
+                  ></div>
+                </div>
+
+                <!-- Medal Pills -->
+                <div class="grid grid-cols-3 gap-1.5 mt-4">
+                  <div class="bg-amber-50 border border-amber-200/70 rounded-lg py-1.5 px-2 text-center">
+                    <div class="text-xs font-bold text-amber-900">🥇 ${item.gold}</div>
+                    <div class="text-[10px] font-medium text-amber-700">Gold</div>
+                  </div>
+                  <div class="bg-slate-100 border border-slate-200/80 rounded-lg py-1.5 px-2 text-center">
+                    <div class="text-xs font-bold text-slate-800">🥈 ${item.silver}</div>
+                    <div class="text-[10px] font-medium text-slate-600">Silver</div>
+                  </div>
+                  <div class="bg-orange-50 border border-orange-200/70 rounded-lg py-1.5 px-2 text-center">
+                    <div class="text-xs font-bold text-orange-900">🥉 ${item.bronze}</div>
+                    <div class="text-[10px] font-medium text-orange-700">Bronze</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Group vs Solo Points Breakdown -->
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                <span>Group: <strong class="text-slate-800">${item.groupPoints}</strong> pts</span>
+                <span>Solo: <strong class="text-slate-800">${item.soloPoints}</strong> pts</span>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    window.resetPublicFilters = function () {
+      document.getElementById("publicSearchInput").value = "";
+      document.getElementById("publicBatchFilter").value = "All";
+      document.getElementById("publicTypeFilter").value = "All";
+      document.getElementById("publicMedalFilter").value = "All";
+      renderPublicFeed();
+    };
+
+    window.renderPublicFeed = function () {
+      const search = document.getElementById("publicSearchInput").value.trim().toLowerCase();
+      const batchFilter = document.getElementById("publicBatchFilter").value;
+      const typeFilter = document.getElementById("publicTypeFilter").value;
+      const medalFilter = document.getElementById("publicMedalFilter").value;
+
+      const filtered = entries.filter((item) => {
+        if (batchFilter !== "All" && item.batch !== batchFilter) return false;
+        if (typeFilter !== "All" && item.type !== typeFilter) return false;
+        if (medalFilter !== "All" && item.medal !== medalFilter) return false;
+        if (search) {
+          const hay = `${item.name} ${item.event} ${item.batch}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById("publicResultsBody");
+      const emptyState = document.getElementById("publicEmptyState");
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      tbody.innerHTML = filtered
+        .map((item) => {
+          const typeBadge =
+            item.type === "Group"
+              ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-navy-100 text-navy-900">Group</span>`
+              : `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-100 text-indigo-800">Solo</span>`;
+
+          const medalBadge = getMedalBadgeHTML(item.medal);
+
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-3.5 px-4 sm:px-6 font-bold text-slate-900">${escapeHTML(item.name)}</td>
+              <td class="py-3.5 px-4">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-800">
+                  ${escapeHTML(item.batch)}
+                </span>
+              </td>
+              <td class="py-3.5 px-4 font-medium text-slate-700">${escapeHTML(item.event)}</td>
+              <td class="py-3.5 px-4">${typeBadge}</td>
+              <td class="py-3.5 px-4">${medalBadge}</td>
+              <td class="py-3.5 px-4 text-right font-extrabold text-emerald-700">+${item.points}</td>
+              <td class="py-3.5 px-4 sm:px-6 text-right text-xs text-slate-400 hidden md:table-cell">
+                ${formatRelativeTime(item.createdAtMs)}
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    };
+
+    window.renderAdminTable = function () {
+      const search = document.getElementById("adminSearchInput").value.trim().toLowerCase();
+      const filtered = entries.filter((item) => {
+        if (!search) return true;
+        return `${item.name} ${item.event} ${item.batch} ${item.medal}`.toLowerCase().includes(search);
+      });
+
+      const tbody = document.getElementById("adminResultsBody");
+      const emptyState = document.getElementById("adminEmptyState");
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      tbody.innerHTML = filtered
+        .map((item) => {
+          return `
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4">
+                <div class="font-bold text-slate-900">${escapeHTML(item.name)}</div>
+                <div class="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5">
+                  <span>${escapeHTML(item.event)}</span>
+                  <span class="text-slate-300">•</span>
+                  <span class="font-semibold ${item.type === "Group" ? "text-navy-700" : "text-indigo-700"}">${item.type}</span>
+                </div>
+              </td>
+              <td class="py-3 px-3">
+                <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-800">
+                  ${escapeHTML(item.batch)}
+                </span>
+              </td>
+              <td class="py-3 px-3">
+                <div class="flex items-center gap-1.5">
+                  ${getMedalBadgeHTML(item.medal)}
+                  <span class="text-xs font-extrabold text-emerald-700">+${item.points}</span>
+                </div>
+              </td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                <button
+                  type="button"
+                  onclick="startEditEntry('${item.id}')"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-navy-800 bg-navy-50 hover:bg-navy-100 mr-1 transition"
+                  title="Edit"
+                >
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  <span>Edit</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="promptDeleteEntry('${item.id}')"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 transition"
+                  title="Delete"
+                >
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      lucide.createIcons();
+    };
+
+    // =========================================================================
+    // 8. CSV EXPORT FOR CLOSING CEREMONY / BEST CLASS ANNOUNCEMENT
+    // =========================================================================
+    window.exportResultsCSV = function () {
+      const standings = computeBatchStandings();
+      const lines = [];
+
+      lines.push("LCVSc ANNUAL COLLEGE MEET 2026 - OFFICIAL POINTS SUMMARY");
+      lines.push("Rank,Batch,Total Points,Group Points,Solo Points,Gold,Silver,Bronze");
+      standings.forEach((s, i) => {
+        lines.push(`${i + 1},"${s.batch}",${s.totalPoints},${s.groupPoints},${s.soloPoints},${s.gold},${s.silver},${s.bronze}`);
+      });
+
+      lines.push("");
+      lines.push("DETAILED EVENT WINNERS LOG");
+      lines.push("Winner/Team Name,Batch,Event,Type,Medal,Points");
+      entries.forEach((e) => {
+        const safeName = `"${e.name.replace(/"/g, '""')}"`;
+        const safeEvent = `"${e.event.replace(/"/g, '""')}"`;
+        lines.push(`${safeName},"${e.batch}",${safeEvent},"${e.type}","${e.medal}",${e.points}`);
+      });
+
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "LCVSc_ACM_2026_Points_Table.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Exported ACM 2026 Points Table CSV.");
+    };
+
+    // =========================================================================
+    // 9. HELPERS & UI FEEDBACK
+    // =========================================================================
+    function getMedalBadgeHTML(medal) {
+      if (medal === "Gold") {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300/70">🥇 Gold</span>`;
+      }
+      if (medal === "Silver") {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-800 border border-slate-300">🥈 Silver</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-900 border border-orange-300/70">🥉 Bronze</span>`;
+    }
+
+    function formatRelativeTime(ms) {
+      if (!ms) return "Just now";
+      const diffSec = Math.floor((Date.now() - ms) / 1000);
+      if (diffSec < 60) return "Just now";
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}m ago`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr}h ago`;
+      return new Date(ms).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    let toastTimer = null;
+    function showToast(message, isError = false) {
+      const banner = document.getElementById("toastBanner");
+      const inner = document.getElementById("toastInner");
+      const msg = document.getElementById("toastMessage");
+      const icon = document.getElementById("toastIcon");
+
+      msg.textContent = message;
+      if (isError) {
+        inner.className = "bg-rose-900 text-white px-4 py-3.5 rounded-xl shadow-xl border border-rose-500/30 flex items-center gap-3";
+        icon.setAttribute("data-lucide", "alert-circle");
+        icon.className = "w-5 h-5 text-rose-300 shrink-0";
+      } else {
+        inner.className = "bg-navy-900 text-white px-4 py-3.5 rounded-xl shadow-xl border border-white/10 flex items-center gap-3";
+        icon.setAttribute("data-lucide", "check-circle");
+        icon.className = "w-5 h-5 text-emerald-400 shrink-0";
+      }
+      lucide.createIcons();
+
+      banner.classList.remove("translate-y-24", "opacity-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add("translate-y-24", "opacity-0");
+      }, 3200);
+    }
+
+    // Boot application
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
 
