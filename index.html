@@ -1,6 +1,60 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <!-- PWA Web App Mode & Custom LCVSc ACM 2026 Icon -->
+  <meta name="theme-color" content="#0f2557" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ACM 2026" />
+  <link id="appIconLink" rel="icon" type="image/png" />
+  <link id="appleIconLink" rel="apple-touch-icon" />
+  <link id="pwaManifestLink" rel="manifest" />
+  <script>
+    (function () {
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#0f2557";
+      ctx.fillRect(0, 0, 512, 512);
+
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 18;
+      ctx.strokeRect(24, 24, 464, 464);
+
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "bold 46px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("LCVSc • AVFU", 256, 175);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 96px sans-serif";
+      ctx.fillText("ACM", 256, 285);
+
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "800 76px sans-serif";
+      ctx.fillText("2026", 256, 375);
+
+      const iconUrl = canvas.toDataURL("image/png");
+      document.getElementById("appIconLink").href = iconUrl;
+      document.getElementById("appleIconLink").href = iconUrl;
+
+      const manifest = {
+        name: "LCVSc Annual College Meet 2026",
+        short_name: "ACM 2026",
+        start_url: window.location.href,
+        display: "standalone",
+        background_color: "#0f2557",
+        theme_color: "#0f2557",
+        icons: [{ src: iconUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }]
+      };
+      document.getElementById("pwaManifestLink").href =
+        "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifest));
+    })();
+  </script>
+  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LCVSc Annual College Meet 2026 — Live Points Table</title>
