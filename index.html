@@ -880,7 +880,7 @@
 
     let entries = [];
     let activeOrganizerPassword = localStorage.getItem("lcvsc_acm_pass") || "LCVSc2026";
-    let isDeskUnlocked = sessionStorage.getItem("lcvsc_desk_unlocked") === "true";
+    let isDeskUnlocked = localStorage.getItem("lcvsc_desk_unlocked") === "true";
     let pendingDeleteId = null;
 
     async function initApp() {
@@ -1044,7 +1044,7 @@
 
       if (input.value === activeOrganizerPassword) {
         isDeskUnlocked = true;
-        sessionStorage.setItem("lcvsc_desk_unlocked", "true");
+        localStorage.setItem("lcvsc_desk_unlocked", "true");
         input.value = "";
         errorMsg.classList.add("hidden");
         updateEntryLockUI();
@@ -1057,7 +1057,7 @@
 
     window.lockDesk = function () {
       isDeskUnlocked = false;
-      sessionStorage.removeItem("lcvsc_desk_unlocked");
+      localStorage.removeItem("lcvsc_desk_unlocked");
       resetEntryForm();
       updateEntryLockUI();
       showToast("Entry Desk locked.");
